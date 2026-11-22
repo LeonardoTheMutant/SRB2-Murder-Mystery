@@ -133,12 +133,12 @@ addHook("PlayerThink", function(p)
 		if (MM.shwdwn) and (cv_showspec.value) then
 			if (valid(p.specmobj)) then
 				if (p.cmd.forwardmove or p.cmd.sidemove or p.cmd.buttons) then --make the "soul" visible when the spectator moves
-					if (p.specmobj.alpha) then
-						p.specmobj.alpha = p.specmobj.alpha - 256
+					if (p.specmobj.alpha < 16384) then --FU/4 (25%)
+						p.specmobj.alpha = p.specmobj.alpha + 256
 					end
 				else
-					if (p.specmobj.alpha ~= 16384) then --FU/4 (25%)
-						p.specmobj.alpha = p.specmobj.alpha + 256
+					if (p.specmobj.alpha) then
+						p.specmobj.alpha = p.specmobj.alpha - 256
 					end
 				end
 				if (p.specmobj.alpha) then P_SetOrigin(p.specmobj, pmo.x, pmo.y, pmo.z) end
