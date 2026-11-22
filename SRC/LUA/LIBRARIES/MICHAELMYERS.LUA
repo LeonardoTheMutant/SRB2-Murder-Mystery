@@ -412,6 +412,7 @@ MM.KillPlayerByPlayer = function(p, k) --player, killer (both MOBJ_T)
 	plr.mm.killreason = KILLBY_PLR
 	plr.mm.killername = k.player.name
 	k.player.mm.kills = k.player.mm.kills + 1
+	k.player.mm.camping = 0 --small reward for the killer
 	if (not (k.player.mm.flags & FLAG_SNEAK)) then P_PlayDeathSound(p) end
 	plr.rmomx = 0
 	plr.rmomy = 0
