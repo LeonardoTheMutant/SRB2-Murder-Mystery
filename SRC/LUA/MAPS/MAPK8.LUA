@@ -401,7 +401,7 @@ addHook("MobjThinker", function(mo)
                 found.player.busydoingtheliftbuttons = false
             end
 	else
-		if (found.player) then found.player.busydoingtheliftbuttons = false
+		if (found.player) then found.player.busydoingtheliftbuttons = false end
         end
     end, mo, mo.x - ELEVATOR_RADIUS, mo.x + ELEVATOR_RADIUS, mo.y - ELEVATOR_RADIUS, mo.y + ELEVATOR_RADIUS)
 end, MT_ELEVATOR)
