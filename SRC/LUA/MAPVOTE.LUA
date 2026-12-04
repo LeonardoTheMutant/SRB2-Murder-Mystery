@@ -1,4 +1,4 @@
--- MAPVOTE.LUA
+.-- MAPVOTE.LUA
 -- Code by LeonardoTheMutant & nikoberry
 --
 -- Map Voting system for Intermission screens
@@ -260,7 +260,9 @@ local function vote_render(v)
 		--draw voters
 		local votes = eMeM.mapvote.votes[i]
 		for r = 1, #votes do
+		repeat
 			local plr = players[votes[r]]
+			if (not plr) then break end --failguard
 			if (plr.mm.exposevote) then
 				--draw player's head icon
 				local voterSkin = (skins[plr.skin] or skins[1]).name
@@ -271,6 +273,8 @@ local function vote_render(v)
 				--draw Blue Sphere
 				v.drawScaled((startX + (x*xoffset) + (r-1)*4)*FU, (startY + (y*yoffset) + 52)*FU, 32768, MM.GetPatch(v, "NSSHUD"))
 			end
+			break
+		until true
 		end
 	end
 end
