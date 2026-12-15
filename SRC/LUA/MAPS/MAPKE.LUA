@@ -47,6 +47,17 @@ local ELEVATOR_MOVE = 4 --Move to floor
 
 local ELEVATORS = {}
 ELEVATORS[0] = {stack = {}, floor = 0, doors = false, mo = nil}
+addHook("MapLoad", function(m)
+	if (m ~= MAPNUM) then return end
+
+	ELEVATORS[0].stack = {}
+	ELEVATORS[0].floor = 0
+	ELEVATORS[0].doors = false
+
+	for p in players.iterate do
+        p.busydoingtheliftbuttons = nil
+    end
+end)
 addHook("NetVars", function(n)
 	if (gamemap ~= MAPNUM) then return end --lets hope this restriction wont do a little trolling...
 

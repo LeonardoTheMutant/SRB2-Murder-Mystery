@@ -71,8 +71,8 @@ addHook("MapLoad", function()
 	if (gametype ~= GT_LTMMURDERMYSTERY) then return end
 
 	local s = {} --spawnpoints
-	for t in mapthings.iterate do --find all spawnpoints
-		if (t.type == 2025) then table.insert(s, (#s + 1), t) end
+	for t in mapthings.iterate do --find all Emerald Token spawnpoints
+		if (t.type == 312) then table.insert(s, (#s + 1), t) end
 	end
 	if (#s) then --if there are spawnpoints available, spawn the plushie at a random spawn
 		local i = KLASYKA.RandomKey(#s) + 1

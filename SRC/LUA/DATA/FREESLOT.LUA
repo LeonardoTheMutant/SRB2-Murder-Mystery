@@ -19,8 +19,7 @@ freeslot(
 	'SPR_SKEL',    --Dead player body sprite (Skeleton)
 	'SPR_KNUX',        --Evil Knuckles Plush sprite
 	'S_EVILKNUX',      --Evil Knuckles Plush state
-	'MT_EVILKNUX',     --Evil Knuckles Plush object
-	'MT_EVILKNUXSPAWN' --Evil Knuckles Plush spawnpoint
+	'MT_EVILKNUX'      --Evil Knuckles Plush object
 )
 
 --Sheriff's Emerald object
@@ -85,15 +84,6 @@ mobjinfo[MT_EVILKNUX] = {
 	radius = 1048576, --16*FU
 	height = 1572864, --24*FU
 	flags = MF_SPECIAL
-}
-
-mobjinfo[MT_EVILKNUXSPAWN] = {
-	--$Title Evil Knuckles Plush spawn point
-	--$Sprite KNUXA0
-	--$NotAngled
-	doomednum = 2025,
-	radius = 1048576, --16*FU
-	height = 1572864  --24*FU
 }
 
 states[S_EVILKNUX] = {
