@@ -13,7 +13,6 @@ https://github.com/LeonardoTheMutant/SRB2-Murder-Mystery-DigitalMusic
 = MAPS =
 ========
 
-ELEVTR - "Upgrade Station" by Valve Studio Orchestra (Team Fortress 2)
 MAPK0 - "Balancing Act" by Andrew Bassett (Freedoom: Phase 2 (v0.12.1))
 MAPK1 - "Fear" by Discoholic (Freedoom: Phase 2 (v0.13.0))
 MAPK2 - "Syntax Error" by Lola "BlueWorrior" Harvey (Freedoom: Phase 2 (v0.13.0))
@@ -35,9 +34,10 @@ MAPKJ - "Out of this world" by MegaSphere (Not Even Removely Fair (Custom DOOM W
 
 MAPKE: "Shadow Moses Island"
 ----------------------------
-MAPKEM (Top floor)            - "Theme of Tara" by Iku Mizutani (Metal Gear) (MIDI by King Meteor)
-MAPKE1 (1st Floor Basement)   - "Cavern" by KCE Japan Sound Team (Metal Gear Solid) (MIDI by King Meteor)
-MAPKE2 (2nd Floor Basement)   - "Colosseo" by KCE Japan Sound Team (Metal Gear Solid) (MIDI by ???)
+MAPKEM (Top floor)          - "Theme of Tara" by Iku Mizutani (Metal Gear) (MIDI by King Meteor)
+MAPKE1 (1st Floor Basement) - "Cavern" by KCE Japan Sound Team (Metal Gear Solid) (MIDI by King Meteor)
+MAPKE2 (2nd Floor Basement) - "Colosseo" by KCE Japan Sound Team (Metal Gear Solid) (MIDI by ???)
+ELEVTR (Elevator tune)      - "Going Up" by Lee Jackson (Rise of the Triad)
 
 MAPKH: "Frostfire Nexus Zone"
 ---------------------

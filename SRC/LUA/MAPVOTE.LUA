@@ -1,4 +1,4 @@
-.-- MAPVOTE.LUA
+-- MAPVOTE.LUA
 -- Code by LeonardoTheMutant & nikoberry
 --
 -- Map Voting system for Intermission screens

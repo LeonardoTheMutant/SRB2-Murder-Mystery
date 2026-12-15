@@ -3,126 +3,425 @@
 --Original level design by Konami & Hideo Kojima
 --SRB2 map port & code by LeonardoTheMutant
 
-local timerConst = {
-	105, --3 seconds, elevator came to the floor and waits to open doors
-	700 --20 seconds, evevator travel time
+local MAPNUM = 474 --MAPKE
+
+--
+-- ELEVATORS
+--
+local ELEVATOR_RADIUS = 8388608 --128*FU
+local DuranDuran = S_INVISIBLE --When you cant even say...
+
+freeslot("MT_SHADOWMOSES_ELEVATOR", "MT_SHADOWMOSES_ELEVATORBTN")
+
+mobjinfo[MT_SHADOWMOSES_ELEVATOR] = {
+	--$Title Elevator hitbox (Shadow Moses)
+	--$Arg0 Elevator ID
+	radius = 8388608, --128*FU
+	doomednum = 8173,
+	spawnstate = DuranDuran
 }
 
-local elevatorState = {
-	0, --floor (0 - Top, 1 - B1, 2 - B2)
-	0, --doors state (0 - closed, 1 - open)
-	0, --timer
-	0, --direction (0 - none/idle, 1 - up, 2 - down, 3 - just arrived)
+
+
+mobjinfo[MT_SHADOWMOSES_ELEVATORBTN] = {
+	--$Title Elevator call button (Shadow Moses)
+	--$Arg0 Elevator ID
+	--$Arg1 Floor
+	--Angled
+	doomednum = 8174,
+	spawnstate = DuranDuran,
+	radius = 2097152, --32*FU
+	height = 4194304, --64*FU
+	flags = 1
 }
 
-local function P_OpenElevatorDoors()
-	if (not elevatorState[2]) then
-		P_LinedefExecute(94)
-		elevatorState[2] = 1
+--
+-- Elevator Opcodes
+--
+local ELEVATOR_MUSIC = 0 --Change Music for players in the elevator
+local ELEVATOR_WAIT = 1 --Wait X tics
+local ELEVATOR_OPEN = 2 --Open doors at floor
+local ELEVATOR_CLOSE = 3 --Close doors at floor
+local ELEVATOR_MOVE = 4 --Move to floor
+
+
+local ELEVATORS = {}
+ELEVATORS[0] = {stack = {}, floor = 0, doors = false, mo = nil}
+addHook("NetVars", function(n)
+	if (gamemap ~= MAPNUM) then return end --lets hope this restriction wont do a little trolling...
+
+    ELEVATORS = n(ELEVATORS)
+end)
+
+-- SWITCH-CASE statement
+local function sw(param, case_table)
+	local case = case_table[param]
+	if case then return case() end
+	local def = case_table['default']
+	return def and def() or nil
+end
+
+local function E_OpenElevatorDoors(id, floor)
+    sw(floor, {
+        [0] = function()
+--             sw(id, {
+--                 [0] = function()
+                    P_LinedefExecute(94)
+--                 end,
+--             })
+        end,
+        [1] = function()
+--             sw(id, {
+--                 [0] = function()
+                    P_LinedefExecute(98)
+--                 end,
+--             })
+        end,
+        [2] = function()
+--             sw(id, {
+--                 [0] = function()
+                    P_LinedefExecute(90)
+--                 end,
+--             })
+        end
+    })
+end
+
+local function E_CloseElevatorDoors(id, floor)
+    sw(floor, {
+        [0] = function()
+--             sw(id, {
+--                 [0] = function()
+                    P_LinedefExecute(95)
+--                 end,
+--             })
+        end,
+        [1] = function()
+--             sw(id, {
+--                 [0] = function()
+                    P_LinedefExecute(97)
+--                 end,
+--             })
+        end,
+        [2] = function()
+--             sw(id, {
+--                 [0] = function()
+                    P_LinedefExecute(88)
+--                 end,
+--             })
+        end
+    })
+end
+
+local function E_ChangeMusic(id, floor)
+	local ray = P_SpawnMobjFromMobj(ELEVATORS[id].mo, 0, 0, 0, MT_RAY)
+
+	searchBlockmap("objects", function(r, found)
+		if ((found.type == MT_PLAYER) and (abs(found.x - r.x) < ELEVATOR_RADIUS and abs(found.y - r.y) < ELEVATOR_RADIUS)) --is player inside the Elevator?
+			local trackname
+			sw(floor, {
+				[-1] = function ()
+					trackname = "ELEVTR"
+				end,
+                [0] = function()
+					trackname = "MAPKEM"
+                end,
+                [1] = function()
+                    trackname = "MAPKE1"
+                end,
+                [2] = function()
+					trackname = "MAPKE2"
+                end
+            })
+			S_ChangeMusic(trackname, true, found.player)
+		end
+	end, ray, (ray.x - 8388608), (ray.x + 8388608), (ray.y - 8388608), (ray.y + 8388608)) --128*FU radius range in every 4 arguments
+
+	table.remove(ELEVATORS[id].stack, 1) --complete the instruction
+end
+
+local function E_MoveElevator(id, floor)
+	local ray = P_SpawnMobjFromMobj(ELEVATORS[id].mo, 0, 0, 0, MT_RAY)
+
+	searchBlockmap("objects", function(r, found)
+		if ((abs(found.x - r.x) < ELEVATOR_RADIUS and abs(found.y - r.y) < ELEVATOR_RADIUS)) --is object inside the Elevator?
+			--offsets for relative teleport
+			local dx = found.x - r.x
+			local dy = found.y - r.y
+			local dz = found.z - r.z
+			sw(floor, {
+				[-1] = function ()
+					P_MoveOrigin(found, (-2304*FU + dx), (576*FU + dy), dz)
+				end,
+                [0] = function()
+					P_MoveOrigin(found, (-192*FU + dx), (2752*FU + dy), dz)
+					S_StartSound(ELEVATORS[id].mo, sfx_ding)
+                end,
+                [1] = function()
+                    P_MoveOrigin(found, (-2304*FU + dx), (2752*FU + dy), dz)
+					S_StartSound(ELEVATORS[id].mo, sfx_ding)
+                end,
+                [2] = function()
+                    P_MoveOrigin(found, (-4096*FU + dx), (2752*FU + dy), dz)
+					S_StartSound(ELEVATORS[id].mo, sfx_ding)
+                end
+            })
+		end
+	end, ray, (ray.x - 8388608), (ray.x + 8388608), (ray.y - 8388608), (ray.y + 8388608)) --128*FU radius range in every 4 arguments
+
+	ELEVATORS[id].floor = floor --move to floor
+	table.remove(ELEVATORS[id].stack, 1) --complete the instruction
+end
+
+local function E_CallElevator(id, floor)
+    if (ELEVATORS[id].floor ~= floor) then --If on another floor
+        if (ELEVATORS[id].doors) then --Close doors if open
+            table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_CLOSE, param = ELEVATORS[id].floor}) --Close doors where you currently are
+            table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_WAIT, param = 35}) --Wait a second before doing anything else (due to lack of confirmation callback)
+        end
+        table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_MUSIC, param = -1})
+        table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_MOVE, param = -1}) --Move to the "immersion" floor
+        table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_WAIT, param = 350 * abs(ELEVATORS[id].floor - floor)}) --pretend the elevator is moving slowly
+        table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_MUSIC, param = floor})
+		table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_MOVE, param = floor}) --Move to the specified floor
+    end
+    table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_OPEN, param = floor}) --Open the doors on that floor
+    table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_WAIT, param = 35}) --Wait a second before doing anything else (due to lack of confirmation callback)
+    if (ELEVATORS[id].floor ~= floor) then
+        table.insert(ELEVATORS[id].stack, {cmd = ELEVATOR_WAIT, param = 70}) --Wait 2 seconds before doing anything else
+    end
+end
+
+--
+-- MapThing Spawn
+--
+addHook("MapThingSpawn", function(mo, thing)
+    mo.elevatorid = tonumber(thing.args[0]) or 0
+    ELEVATORS[mo.elevatorid].mo = mo
+end, MT_SHADOWMOSES_ELEVATOR)
+
+addHook("MapThingSpawn", function(mo, thing)
+    mo.elevatorid = tonumber(thing.args[0]) or 0
+    mo.floor = tonumber(thing.args[1]) or 0
+end, MT_SHADOWMOSES_ELEVATORBTN)
+
+
+
+--
+-- Elevator & Elevator Call Button controls
+--
+local SHOW_OVERLAY = 0
+local floor_select = 0
+local up, down
+
+addHook("PreThinkFrame", function()
+	if (gamemap ~= MAPNUM) then return end
+
+    SHOW_OVERLAY = 0
+
+    for p in players.iterate do
+        if (p.busydoingtheliftbuttons) then
+            up = (p.cmd.forwardmove >= 10)
+            down = (p.cmd.forwardmove <= -10)
+            if (up) and (not p.prevup) and (floor_select > 0) then
+                floor_select = floor_select - 1
+                S_StartSound(nil, sfx_menu1, p)
+            end
+            if (down) and (not p.prevdown) and (floor_select < 2) then
+                floor_select = floor_select + 1
+                S_StartSound(nil, sfx_menu1, p)
+            end
+            p.cmd.forwardmove = 0
+            p.cmd.sidemove = 0
+            p.prevup = up
+            p.prevdown = down
+        end
+        if (p.spectator) then p.busydoingtheliftbuttons = nil end
+    end
+end)
+
+addHook("MobjThinker", function(mo)
+    searchBlockmap("objects", function(ref, found)
+        if (found.type == MT_PLAYER) and (not found.player.spectator)
+        and (abs(found.x - ref.x) < ELEVATOR_RADIUS and abs(found.y - ref.y) < ELEVATOR_RADIUS) then
+            local p = found.player
+            if (not ELEVATORS[ref.elevatorid].stack[1]) then
+                if (p == consoleplayer) then
+                    if (p.busydoingtheliftbuttons) then
+                        SHOW_OVERLAY = 3 --floor select
+                    else
+                        SHOW_OVERLAY = 1 --"Press to select" text
+                    end
+                end
+
+                if (p.cmd.buttons & BT_CUSTOM1) and not (p.lastbuttons & BT_CUSTOM1) then
+                    if (p.busydoingtheliftbuttons) then
+                        E_CallElevator(ref.elevatorid, floor_select)
+                    else
+                        floor_select = ELEVATORS[ref.elevatorid].floor
+                    end
+                    p.busydoingtheliftbuttons = not p.busydoingtheliftbuttons
+                end
+            else
+                --if someone else calls the lift while you select the floor, the floor selection menu should be canceled
+                found.player.busydoingtheliftbuttons = false
+            end
+	else
+		if (found.player) then found.player.busydoingtheliftbuttons = false end
+        end
+    end, mo, mo.x - ELEVATOR_RADIUS, mo.x + ELEVATOR_RADIUS, mo.y - ELEVATOR_RADIUS, mo.y + ELEVATOR_RADIUS)
+end, MT_SHADOWMOSES_ELEVATOR)
+
+addHook("TouchSpecial", function(ref, found)
+    if (found.type == MT_PLAYER) and (not found.player.spectator) and (AngleDiff(found.angle, ref.angle) < ANGLE_45) then
+        local p = found.player
+        if (not ELEVATORS[ref.elevatorid].stack[1]) and ((ELEVATORS[ref.elevatorid].floor ~= ref.floor) or ((ELEVATORS[ref.elevatorid].floor == ref.floor) and not ELEVATORS[ref.elevatorid].doors)) then
+            if (p == consoleplayer) then SHOW_OVERLAY = 2 end
+            if (p.cmd.buttons & BT_CUSTOM1) then
+                E_CallElevator(ref.elevatorid, ref.floor)
+            end
+        end
+    end
+
+    return true
+end, MT_SHADOWMOSES_ELEVATORBTN)
+
+
+-- Overlay renderer
+hud.add(function(v, p)
+    if (gamemap ~= MAPNUM) then return end
+
+    sw(SHOW_OVERLAY, {
+        [1] = function()
+            v.drawString(160, 156, "\x87".."CUSTOM1\x80 to select the floor", V_ALLOWLOWERCASE|V_RETURN8,  "center")
+        end,
+        [2] = function()
+            v.drawString(160, 156, "\x87"+"CUSTOM1\x80 to call the elevator", V_ALLOWLOWERCASE, "center")
+        end,
+        [3] = function()
+            v.drawString(160, 96, "1")
+            v.drawString(160, 104, "B1")
+            v.drawString(160, 112, "B2")
+            v.draw(140, 96 + (floor_select*8), v.cachePatch("M_CURSOR"))
+            v.drawString(160, 156, "Select the floor with\x87 FORWARD\x80 and\x87 BACKWARD\x80\nthen\x87 CUSTOM1\x80 to finish", V_ALLOWLOWERCASE|V_RETURN8, "center")
+        end
+    })
+end, "game")
+
+
+--
+-- ELEVATOR CPU & SHOWDOWN ARENA TELEPORTER
+--
+local cv_arena = CV_RegisterVar({name = "mm_shadowmoses_arena", defaultvalue = "Yes", PossibleValue = CV_YesNo, flags = 4})
+
+local prev_mm_shwdwn = MM.shwdwn
+local spawnpoints = {}
+addHook("MapLoad", function(m)
+	if (m ~= MAPNUM) or (gametype ~= GT_LTMMURDERMYSTERY) then return end
+
+	spawnpoints = {}
+
+	for t in mapthings.iterate do --find all Zoom Tube waypoints
+		if (t.type == 753) then table.insert(spawnpoints, (#spawnpoints + 1), t) end
 	end
-end
 
-local function P_CloseElevatorDoors()
-	if (elevatorState[2]) then
-		P_LinedefExecute(95)
-		elevatorState[2] = 0
-	end
-end
-
-local function P_ElevatorMove()
-	local mo
-	switch(elevatorState[1], {
-		[0] = function() --from Top Floor
-			local mo = P_SpawnMobj(-192*FU, 2752*FU, 0, MT_RAY)
-			searchBlockmap("objects", function(refmobj, foundmobj)
-				P_MoveOrigin(foundmobj, foundmobj.x - 2048*FU, foundmobj.y, foundmobj.z)
-			end, mo, (mo.x - 8388608), (mo.x + 8388608), (mo.y - 8388608), (mo.y + 8388608))
-		end,
-		[1] = function() --from Basement 1
-			local mo = P_SpawnMobj(-192*FU, 2752*FU, 0, MT_RAY)
-			searchBlockmap("objects", function(refmobj, foundmobj)
-				P_MoveOrigin(foundmobj, foundmobj.x - 2048*FU, foundmobj.y, foundmobj.z) --dummy values
-			end, mo, (mo.x - 8388608), (mo.x + 8388608), (mo.y - 8388608), (mo.y + 8388608))
-		end,
-		[2] = function() --from Basement 2
-			local mo = P_SpawnMobj(-192*FU, 2752*FU, 0, MT_RAY)
-			searchBlockmap("objects", function(refmobj, foundmobj)
-				P_MoveOrigin(foundmobj, foundmobj.x - 2048*FU, foundmobj.y, foundmobj.z) --dummy values
-			end, mo, (mo.x - 8388608), (mo.x + 8388608), (mo.y - 8388608), (mo.y + 8388608))
-		end,
-	})
-	P_StartQuake(FRACUNIT, timerConst[2] - 70, {-2240*FRACUNIT, 2752*FRACUNIT, 0}, 160*FRACUNIT)
-end
-
-local function P_ElevatorFloor()
-	local mo = P_SpawnMobj(-2240*FU, 2752*FU, 0, MT_RAY)
-	searchBlockmap("objects", function(refmobj, foundmobj)
-		switch(elevatorState[1], {
-			[0] = function() --to Top floor
-				P_MoveOrigin(foundmobj, foundmobj.x + 2048*FU, foundmobj.y, foundmobj.z)
-			end,
-			[1] = function() --to Basement 1
-				P_MoveOrigin(foundmobj, foundmobj.x + 2048*FU, foundmobj.y, foundmobj.z) --dummy values
-			end,
-			[2] = function() --to Basement 2
-				P_MoveOrigin(foundmobj, foundmobj.x + 2048*FU, foundmobj.y, foundmobj.z) --dummy values
-			end,
-		})
-		S_StartSound(nil, sfx_ding, foundmobj.player)
-	end, mo, (mo.x - 8388608), (mo.x + 8388608), (mo.y - 8388608), (mo.y + 8388608))
-end
-
+	prev_mm_shwdwn = MM.shwdwn
+end)
 addHook("ThinkFrame", function()
-	if (elevatorState[3]) then elevatorState[3] = elevatorState[3] - 1 end
-	if (not elevatorState[3]) then --if timer ran out
-		if (elevatorState[2]) then --if the doors are open
-			if (not elevatorState[4]) then P_CloseElevatorDoors() --if elevator does not plan to move close the elevator doors
-			elseif (elevatorState[4] == 3) then elevatorState[4] = 0 end --if elevator has just arrived change its direction to none/idle
-		else --doors are closed
-			if (elevatorState[4]) then --if evetator plans to move
-				if (elevatorState[4] == 1) then --going up
-					elevatorState[1] = elevatorState[1] + 1
-				elseif (elevatorState[4] == 2) then --going down
-					elevatorState[1] = elevatorState[1] - 1
+	if (gamemap ~= MAPNUM) then return end
+
+	--
+	--Elevator CPU
+	--
+
+-- 	for id = 0, 1 do
+	local id = 0
+		if (ELEVATORS[id].stack[1]) then
+			sw(ELEVATORS[id].stack[1].cmd, {
+				[ELEVATOR_MUSIC] = function() --Change Music
+					E_ChangeMusic(id, ELEVATORS[id].stack[1].param)
+				end,
+				[ELEVATOR_WAIT] = function() --Wait
+					if (ELEVATORS[id].stack[1].param) then
+						ELEVATORS[id].stack[1].param = ELEVATORS[id].stack[1].param - 1
+					else
+						table.remove(ELEVATORS[id].stack, 1)
+					end
+				end,
+				[ELEVATOR_OPEN] = function() --Open doors
+					if (ELEVATORS[id].doors) then --If doors open
+						table.remove(ELEVATORS[id].stack, 1) --Ignore
+					else
+						E_OpenElevatorDoors(id, ELEVATORS[id].stack[1].param)
+						ELEVATORS[id].doors = true
+						table.remove(ELEVATORS[id].stack, 1)
+						--S_StartSound(ELEVATORS[id].mo, sfx_doorb1)
+					end
+				end,
+				[ELEVATOR_CLOSE] = function() --Close doors
+					if (ELEVATORS[id].doors) then --If doors open
+						E_CloseElevatorDoors(id, ELEVATORS[id].stack[1].param)
+						ELEVATORS[id].doors = false
+						table.remove(ELEVATORS[id].stack, 1)
+						--S_StartSound(ELEVATORS[id].mo, sfx_doora1)
+					else
+						table.remove(ELEVATORS[id].stack, 1) --Ignore
+					end
+				end,
+				[ELEVATOR_MOVE] = function() --Move to floor
+					E_MoveElevator(id, ELEVATORS[id].stack[1].param)
+					--S_StartSound(ELEVATORS[id].mo, sfx_eleva1)
 				end
-				P_ElevatorFloor()
-				elevatorState[3] = timerConst[1]
-				elevatorState[4] = 3
-				P_OpenElevatorDoors(elevatorState[1])
+			})
+		end
+-- 	end
+
+	--
+	-- Showdown Arena teleporter
+	--
+
+	if (gametype == GT_LTMMURDERMYSTERY) then
+		if ((prev_mm_shwdwn ~= MM.shwdwn) and (cv_arena.value)) then
+			for p in players.iterate do
+			repeat
+				if (not p) then break end --continue
+				if (#spawnpoints) then --if there are spawnpoints available, spawn the player at a random spawn
+					local i = KLASYKA.RandomKey(#spawnpoints) + 1
+					local mo = p.mo or p.realmo
+					P_SetOrigin(mo, (spawnpoints[i].x * FU), (spawnpoints[i].y * FU), (spawnpoints[i].z * FU))
+					mo.angle = spawnpoints[i].angle * ANG1
+					MM.StartFlashFX(p, 16, 0) --start white flash
+					p.mm.weapondelay = 175 --5 second weapon reload
+					table.remove(spawnpoints, i) --remove spawnpoint from the list
+				end
+				break
+			until true
 			end
+
+			prev_mm_shwdwn = MM.shwdwn
 		end
-	else --timer is not 0
-		--Move players into the elevator and do the evelator thingies
-		if (((elevatorState[4] == 1) or (elevatorState[4] == 2)) and (elevatorState[3] == timerConst[2] - 35)) then
-			P_ElevatorMove()
-		end
+
+		prev_mm_shwdwn = MM.shwdwn
 	end
 end)
 
-addHook("LinedefExecute", function()
-	if (not elevatorState[4]) then
-		P_OpenElevatorDoors()
-		elevatorState[3] = 5*TICRATE
-	end
-end,"KEELVOPN")
-
-addHook("LinedefExecute", function()
-	if (not elevatorState[4]) then
-		P_CloseElevatorDoors()
-		elevatorState[3] = timerConst[2]
-		elevatorState[4] = 1
-	end
-end,"KEELVUP")
-
-addHook("LinedefExecute", function()
-	if (not elevatorState[4]) then
-		P_CloseElevatorDoors()
-		elevatorState[3] = timerConst[2]
-		elevatorState[4] = 2
-	end
-end,"KEELVDWN")
-
-
+--
+-- DEBUG
+--
+-- COM_AddCommand("elevatorcmd", function(p, i, c, p)
+--     table.insert(ELEVATORS[tonumber(i) or 0].stack, {cmd = tonumber(c) or ELEVATOR_WAIT, param = tonumber(p) or 0})
+-- end)
+-- hud.add(function(v)
+-- 	local id = 0
+-- 	for i = 1, #ELEVATORS[id].stack do
+-- 		if (ELEVATORS[id].stack[i].cmd == ELEVATOR_MUSIC) then v.drawString(id * 48, i * 8, "MUS "+ ELEVATORS[id].stack[i].param)
+-- 		elseif (ELEVATORS[id].stack[i].cmd == ELEVATOR_WAIT) then v.drawString(id * 48, i * 8, "TIM "+ ELEVATORS[id].stack[i].param)
+-- 		elseif (ELEVATORS[id].stack[i].cmd == ELEVATOR_OPEN) then v.drawString(id * 48, i * 8, "OPN "+ ELEVATORS[id].stack[i].param)
+-- 		elseif (ELEVATORS[id].stack[i].cmd == ELEVATOR_CLOSE) then v.drawString(id * 48, i * 8, "CLS "+ ELEVATORS[id].stack[i].param)
+-- 		elseif (ELEVATORS[id].stack[i].cmd == ELEVATOR_MOVE) then v.drawString(id * 48, i * 8, "MOV "+ ELEVATORS[id].stack[i].param)
+-- 		end
+-- 	end
+-- end)
 
 --
 -- GRAPHICS
@@ -260,10 +559,8 @@ end
 
 local timertime
 hud.add(function(v)
-	if not ((gamemap == 474) and (MM.hud.show)) then return end
+	if not ((gamemap == MAPNUM) and (MM.hud.show)) then return end
 	timertime = (MM.timelimit * 2100) - leveltime
-	v.drawString(200, 184, "\x85".."Elevator state", V_SNAPTOLEFT, "thin")
-	v.drawString(200, 192, string.format("%4d %4d %4d %4d", elevatorState[1], elevatorState[2], elevatorState[3], elevatorState[4]), V_SNAPTOLEFT, "thin")
 	if (MM and HIDEO and MM.shwdwn) then
 		HIDEO.DrawTextPatch(v, 234, 4, duelSign, sortOfSine(leveltime, 9)+1, V_SNAPTOTOP|V_SNAPTORIGHT)
 		if ((timertime / 35) > 99) then

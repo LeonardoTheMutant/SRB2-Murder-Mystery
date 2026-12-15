@@ -40,20 +40,20 @@ end, MT_EIGHTBALL)
 --
 -- ELEVATORS
 --
-freeslot("MT_ELEVATOR", "MT_ELEVATORBTN")
+freeslot("MT_EIGHTBALL_ELEVATOR", "MT_EIGHTBALL_ELEVATORBTN")
 
 local ELEVATOR_RADIUS = 8388608 --128*FU
 
-mobjinfo[MT_ELEVATOR] = {
-    --$Title Elevator hitbox
+mobjinfo[MT_EIGHTBALL_ELEVATOR] = {
+    --$Title Elevator hitbox (8-Ball Hotel)
     --$Arg0 Elevator ID
     radius = 8388608, --128*FU
     doomednum = 8171,
     spawnstate = S_INVISIBLE
 }
 
-mobjinfo[MT_ELEVATORBTN] = {
-    --$Title Elevator call button
+mobjinfo[MT_EIGHTBALL_ELEVATORBTN] = {
+    --$Title Elevator call button (8-Ball Hotel)
     --$Arg0 Elevator ID
     --$Arg1 Floor
     --Angled
@@ -81,6 +81,8 @@ local ELEVATORS = {}
 ELEVATORS[0] = {stack = {}, floor = 0, doors = false, mo = nil}
 ELEVATORS[1] = {stack = {}, floor = 0, doors = false, mo = nil}
 addHook("NetVars", function(n)
+    if (gamemap ~= MAPNUM) then return end --lets hope this restriction wont do a little trolling...
+
     ELEVATORS = n(ELEVATORS)
 end)
 
@@ -295,6 +297,8 @@ end
 
 --Elevator 0 has finished vertical movement
 addHook("LinedefExecute", function()
+    if (gamemap ~= MAPNUM) then return end
+
     if (ELEVATORS[0].stack[1].cmd == ELEVATOR_CONFIRM) then
         ELEVATORS[0].floor = ELEVATORS[0].stack[1].param
         --S_StartSound(ELEVATORS[0].mo, sfx_eleva3)
@@ -304,6 +308,8 @@ end,"EL_F_MOV0")
 
 --Elevator 0 has finished door movement
 addHook("LinedefExecute", function()
+    if (gamemap ~= MAPNUM) then return end
+
     if (ELEVATORS[0].stack[1].cmd == ELEVATOR_CONFIRM) then
         ELEVATORS[0].doors = not ELEVATORS[0].doors
         table.remove(ELEVATORS[0].stack, 1)
@@ -312,6 +318,8 @@ end,"EL_F_DOR0")
 
 --Elevator 1 has finished vertical movement
 addHook("LinedefExecute", function()
+    if (gamemap ~= MAPNUM) then return end
+
     if (ELEVATORS[1].stack[1].cmd == ELEVATOR_CONFIRM) then
         ELEVATORS[1].floor = ELEVATORS[1].stack[1].param
         --S_StartSound(ELEVATORS[1].mo, sfx_eleva3)
@@ -321,6 +329,8 @@ end,"EL_F_MOV1")
 
 --Elevator 1 has finished door movement
 addHook("LinedefExecute", function()
+    if (gamemap ~= MAPNUM) then return end
+
     if (ELEVATORS[1].stack[1].cmd == ELEVATOR_CONFIRM) then
         ELEVATORS[1].doors = not ELEVATORS[1].doors
         table.remove(ELEVATORS[1].stack, 1)
@@ -331,15 +341,14 @@ end,"EL_F_DOR1")
 -- MapThing Spawn
 --
 addHook("MapThingSpawn", function(mo, thing)
-    local id = tonumber(thing.args[0]) or 0
-    mo.elevatorid = id
-end, MT_ELEVATOR)
+    mo.elevatorid = tonumber(thing.args[0]) or 0
+    ELEVATORS[mo.elevatorid].mo = mo
+end, MT_EIGHTBALL_ELEVATOR)
 
 addHook("MapThingSpawn", function(mo, thing)
     mo.elevatorid = tonumber(thing.args[0]) or 0
     mo.floor = tonumber(thing.args[1]) or 0
-    ELEVATORS[mo.elevatorid].mo = mo
-end, MT_ELEVATORBTN)
+end, MT_EIGHTBALL_ELEVATORBTN)
 
 
 
@@ -351,6 +360,8 @@ local floor_select = 0
 local up, down
 
 addHook("PreThinkFrame", function()
+    if (gamemap ~= MAPNUM) then return end
+
     SHOW_OVERLAY = 0
 
     for p in players.iterate do
@@ -404,7 +415,7 @@ addHook("MobjThinker", function(mo)
 		if (found.player) then found.player.busydoingtheliftbuttons = false end
         end
     end, mo, mo.x - ELEVATOR_RADIUS, mo.x + ELEVATOR_RADIUS, mo.y - ELEVATOR_RADIUS, mo.y + ELEVATOR_RADIUS)
-end, MT_ELEVATOR)
+end, MT_EIGHTBALL_ELEVATOR)
 
 addHook("TouchSpecial", function(ref, found)
     if (found.type == MT_PLAYER) and (not found.player.spectator) and (AngleDiff(found.angle, ref.angle) < ANGLE_45) then
@@ -418,7 +429,7 @@ addHook("TouchSpecial", function(ref, found)
     end
 
     return true
-end, MT_ELEVATORBTN)
+end, MT_EIGHTBALL_ELEVATORBTN)
 
 
 -- Overlay renderer

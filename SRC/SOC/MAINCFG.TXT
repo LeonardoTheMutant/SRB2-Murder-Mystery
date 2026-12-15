@@ -129,7 +129,7 @@ Lua.Author = LeonardoTheMutant
 
 Level KE
 LevelName = Shadow Moses Island
-SubTitle = Under Construction
+SubTitle = ^6Metal Gear Solid
 SelectHeading = LTM's Murder Mystery
 NoZone = true
 SkyNum = 6
@@ -137,6 +137,7 @@ SkyNum = 6
 Weather = 2
 TypeOfLevel = LTM_MM
 NextLevel = KF
+Lua.MM_SlowWalkSpeed = true
 Lua.MM_ShowdownTrack = MGS_DL 19
 Lua.Author = Konami, Hideo Kojima, LeonardoTheMutant
 
