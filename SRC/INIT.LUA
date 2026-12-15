@@ -321,7 +321,6 @@ dofile("CHAT.LUA")
 dofile("CCMD.LUA")
 dofile("FOOTSTEPS.LUA")
 dofile("ABILITIES.LUA")
-dofile("TIMETRAVEL.LUA")
 dofile("CAMERA.LUA")
 if (MM.debug) then
 	dofile("DEBUG.LUA")
