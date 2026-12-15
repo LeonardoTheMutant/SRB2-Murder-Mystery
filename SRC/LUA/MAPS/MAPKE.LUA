@@ -392,7 +392,7 @@ addHook("ThinkFrame", function()
 					mo.angle = spawnpoints[i].angle * ANG1
 					MM.StartFlashFX(p, 16, 0) --start white flash
 					p.mm.weapondelay = 175 --5 second weapon reload
-					table.remove(spawnpoints, i) --remove spawnpoint from the list
+					if (p.mo) then table.remove(spawnpoints, i) end --remove spawnpoint from the list so other alive players wont spawn at the same place
 				end
 				break
 			until true
