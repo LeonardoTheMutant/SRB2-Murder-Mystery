@@ -239,19 +239,24 @@ end
 local carretToSRB2_color = function(s)
 	local str = ""
 	local code = 0
-	local colorcode = false
-	for i = 1, #s do
+	local skipChar
+	local strlen = #s
+	for i = 1, strlen do
 	repeat
-		code = s:byte(i)
-		if (code == 94) then --'^' char found
-			colorcode = not colorcode
-			if (colorcode) then break end
+		if (skipChar) then
+			skipChar = false
+			break
 		end
 
-		if (colorcode) then
-			if (isxdigit(s:sub(i, i))) then str = str..CHAR[128 + HEX2INT[code]] end
-			colorcode = false
-			break
+		code = s:byte(i)
+
+		if (code == 94) then -- '^' char found
+			local digit = HEX2INT[s:byte(i + 1)]
+			if (digit ~= nil) then --Next char is a Hex Digit
+				str = str..CHAR[128 + digit] --Insert vanilla color code
+				skipChar = true
+				break
+			end
 		end
 
 		str = str..CHAR[code]

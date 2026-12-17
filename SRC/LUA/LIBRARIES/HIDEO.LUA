@@ -77,6 +77,19 @@ HIDEO.DrawCharUnicode = function(v, x, y, code, flags, colormap, scale)
 	v.drawScaled(x*FU, y*FU, scale, HIDEO.GetUnicodeFont(v, code), flags, colormap)
 end
 
+--Helper function to lookup hexadecimal digits from characters
+local HEX2INT = {
+	--.byte() -> int
+	[48] = 0,  [49] = 1,  [50] = 2,  [51] = 3, [52] = 4,  [53] = 5,  [54] = 6,  [55] = 7, [56] = 8,  [57] = 9, --'0'‑'9'
+	[65] = 10, [66] = 11, [67] = 12, [68] = 13, [69] = 14, [70] = 15, --'A'‑'F'
+	[97] = 10, [98] = 11, [99] = 12, [100] = 13, [101] = 14, [102] = 15, --'a'-'f'
+
+	--char -> int
+	['0'] = 0,  ['1'] = 1,  ['2'] = 2,  ['3'] = 3, ['4'] = 4,  ['5'] = 5,  ['6'] = 6,  ['7'] = 7, ['8'] = 8,  ['9'] = 9, --'0'‑'9'
+	['A'] = 10, ['B'] = 11, ['C'] = 12, ['D'] = 13, ['E'] = 14, ['F'] = 15, --'A'‑'F'
+	['a'] = 10, ['b'] = 11, ['c'] = 12, ['d'] = 13, ['e'] = 14, ['f'] = 15, --'a'-'f'
+}
+
 --Draw strings encoded in UTF-8 formatting
 --The function mostly assumes you have font with 8x8 pixel characters
 HIDEO.DrawStrUnicode = function(v, x, y, str, flags, scale)
@@ -111,12 +124,17 @@ HIDEO.DrawStrUnicode = function(v, x, y, str, flags, scale)
 	--tile position on the sheet
 
 	--init variables
-	local isTextCode
+	local skipChar
 	local color = v.getStringColormap(0) --default to white color
 
 	--draw the string
 	for i, c, b in unicode.chars(str) do
 	repeat
+		if (skipChar) then
+			skipChar = false
+			break
+		end
+
 		--space
 		if (c == ' ') then
 			cx = cx + spaceWidth
@@ -131,23 +149,21 @@ HIDEO.DrawStrUnicode = function(v, x, y, str, flags, scale)
 		end
 
 		--tab
-		if (c == '	') then
+		if (c == '\t') then
 			cx = cx + spaceWidth*2
 			break
 		end
 
-		--Beginning of the color sequence
-		--If we meet that symbol twice in a row it means that this is a symbol, not a color code
+		--Carret color code
 		if (c == '^') then
-			isTextCode = not isTextCode
-			if (isTextCode) then break end
-		end
-
-		--Read the color value once in a caret sequence
-		if (isTextCode) then
-			color = getStringColormap((HEX2INT[c] or 0) * 4096)
-			isTextCode = false
-			break
+			local nextByte = str:byte(b + 1)
+			local digit = HEX2INT[nextByte]
+			if (digit ~= nil) then
+				--This is color code sequence
+				color = getStringColormap(digit * 4096)
+				skipChar = true --skip next character
+				break
+			end
 		end
 
 		--draw the character
@@ -176,24 +192,29 @@ HIDEO.StrWidthUnicode = function(str, flags, scale)
 	spaceWidth = FixedMul(spaceWidth, scale)
 	local charWidth = FixedMul(HIDEO.charwidth, scale)
 
-	local isTextCode
+	local skipChar
 
 	for i, c, b in unicode.chars(str) do
 	repeat
-		--Caret code
-		if (c == '^') then
-			isTextCode = not isTextCode
-			if (isTextCode) then break end --If it is not '^^' sequence ignore the symbol
-		end
+		--Ignore character
+		if (skipChar) then skipChar = false; break end
 
-		--Ignore the caret code digit
-		if (isTextCode) then isTextCode = false; break end
+		--Caret color code
+		if (c == '^') then
+			local nextByte = str:byte(b + 1)
+			local digit = HEX2INT[nextByte]
+			if (digit ~= nil) then
+				--This is color code sequence
+				skipChar = true --skip next character
+				break
+			end
+		end
 
 		--Space
 		if (c == ' ') then pixelLen = pixelLen + spaceWidth; break end --space
 
 		--Tab
-		if (c == '	') then
+		if (c == '\t') then
 			pixelLen = pixelLen + spaceWidth*2; break
 		end
 
@@ -367,7 +388,7 @@ end
 
 
 
---Helper functions for below function
+--Helper function
 local function isxdigit(c)
 	c = c:byte()
 	return ((c >= 48) and (c <= 57)) or ((c >= 65) and (c <= 70)) or (c >= 97) and (c <= 102)
@@ -415,8 +436,9 @@ HIDEO.WordWrap = function(x, w, option, scale, str)
 	-- split string into UTF-8 characters so we can modify it
 	for _, char, b in unicode.chars(str) do table.insert(chars, char) end
 
+	local strlen = #chars
 	local i = 1
-	while (i <= #chars) do repeat
+	while (i <= strlen) do repeat
 		if (chars[i] == '\n') then --newline
 			x = 0
 			lastusablespace = 1
@@ -425,7 +447,9 @@ HIDEO.WordWrap = function(x, w, option, scale, str)
 		end
 
 		--Caret Code
-		if (chars[i] == '^') and (isxdigit(chars[i + 1])) then i = i + 2; break end
+		if (chars[i] == '^') and (i < strlen) then
+			if (isxdigit(chars[i + 1])) then i = i + 2; break end
+		end
 
 		c = unicode.code(chars[i])
 		if (not c) then i = i + 1; break end
