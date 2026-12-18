@@ -14,7 +14,7 @@ freeslot("MT_EIGHTBALL", "S_EIGHTBALL", "SPR_BAL8")
 
 mobjinfo[MT_EIGHTBALL] = {
     --$Title 8-Ball
-    --$Sprite 8BALA0
+    --$Sprite BAL8A0
     --$Flags8Text Static?
     --$Arg0 Static?
     --$Arg0Type 11
