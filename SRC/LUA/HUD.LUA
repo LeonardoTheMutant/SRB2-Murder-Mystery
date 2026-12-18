@@ -342,15 +342,6 @@ MMhud.routines["game_main"] = function(v, p ,c)
 		DrawStrUnicode(v, (new_hudinfo_lives.x + 18), (new_hudinfo_lives.y + 8), RoleColorHUD[var2]..GetText("HUD_ROLES", var1), new_hudinfo_lives.f|V_PERPLAYER|localTransFlag, font.scale)
 	end
 
-	--Print the name of the current timezone you're in
-	if (p.mm.timetravel) and (not p.spectator) then
-		if (int(p.mm.timetravel.timezone) == TIMEZONE_PAST) then --Past
-			DrawStrUnicode(v, (new_hudinfo_lives.x), (new_hudinfo_lives.y + 16), "^6"..GetText("HUD_PAST"), new_hudinfo_lives.f|V_PERPLAYER|localTransFlag, font.scale)
-		elseif (int(p.mm.timetravel.timezone) > TIMEZONE_PRESENT) then --One of the Futures
-			DrawStrUnicode(v, (new_hudinfo_lives.x), (new_hudinfo_lives.y + 16), "^6"..GetText("HUD_FUTURE"), new_hudinfo_lives.f|V_PERPLAYER|localTransFlag, font.scale)
-		end
-	end
-
 	--DEAD player exclusive HUD
 	if (prole == ROLE_DEAD) and (PlayerCount() > 1) then
 		--DEAD role label

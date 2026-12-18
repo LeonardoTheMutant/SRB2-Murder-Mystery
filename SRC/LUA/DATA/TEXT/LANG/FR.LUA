@@ -128,8 +128,6 @@ MM.AddLang("FR", {
 		["CANCEL"] = "Annuler",
 		["AUTHORS"] = "Createur"
 	},
-	["HUD_PAST"] = "PASSER",
-	["HUD_FUTURE"] = "FUTUR",
 	["HUD_MMHELP_UI"] = {
 		"Utiliser ^7UP^0/^7DOWN^0 pour faire défiler, ^7LEFT^0/^7RIGHT^0 pour changer de pages",
 		"Appuyer sur ^7CUSTOM^0 pour quitter l'aide"

@@ -133,8 +133,6 @@ MM.AddLang("PL", {
 		["CANCEL"] = "Anulować",
 		["AUTHORS"] = "Autorzy"
 	},
-	["HUD_PAST"]="PRZESZLOŚĆ",
-	["HUD_FUTURE"]="PRZYSZLOŚĆ",
 	["HUD_MMHELP_UI"]={
 		"^7UP^0/^7DOWN^0 - scrolling strony, ^7LEFT^0/^7RIGHT^0 - zmiana strony",
 		"Jakakolwiek klawisza ^7CUSTOM^0 - wyjść z menu pomocy"

@@ -278,10 +278,6 @@ local language_data = { --Language must be a table variable, you can name the va
 		["AUTHORS"] = "Authors"
 	},
 
-	-- Time Travel stuff
-	["HUD_PAST"] = "PAST",
-	["HUD_FUTURE"] = "FUTURE",
-
 
 
 	--

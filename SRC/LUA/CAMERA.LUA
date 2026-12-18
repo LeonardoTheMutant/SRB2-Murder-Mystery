@@ -13,7 +13,6 @@ sfxinfo[sfx_camopn].caption = "Camera open"
 
 mobjinfo[MT_MMCAMERA] = {
 	--$Title Survivalence Camera
-	--$Sprite CAMSDRDL
 	--$Arg0 Status
 	--$Arg0Type 11
 	--$Arg0Enum { 0="Working"; 1="Audio only"; }
@@ -28,38 +27,12 @@ mobjinfo[MT_MMCAMERA] = {
 
 mobjinfo[MT_MMTERMINAL] = {
 	--$Title Camera Terminal
-	--$Sprite CAMSARAL
 	--$Arg0 Camera group no.
 	--Angled
 	doomednum = 2027,
 	spawnstate = S_INVISIBLE,
 	radius = 2097152, --32*FU
 	height = 3145728  --48*FU
-}
-
-local camera_model = {
-	-- camera face
-	{x = 24*FRACUNIT, y = 0, z = -4*FRACUNIT, angle = ANGLE_90, sprite = SPR_CAMS, frame = A, type = 1},
-
-	-- side panels
-	{x = 8*FRACUNIT, y =  8*FRACUNIT, z = -4*FRACUNIT, sprite = SPR_CAMS, frame = B, type = 1},
-	{x = 8*FRACUNIT, y = -8*FRACUNIT, z = -4*FRACUNIT, sprite = SPR_CAMS, frame = B, type = 1},
-
-	-- top and bottom
-	{x = 8*FRACUNIT, y = -4*FRACUNIT, z =  8*FRACUNIT, angle = ANGLE_90, sprite = SPR_CAMS, frame = B, type = 2},
-	{x = 8*FRACUNIT, y = -4*FRACUNIT, z = -8*FRACUNIT, angle = ANGLE_90, sprite = SPR_CAMS, frame = B, type = 2},
-
-	-- back
-	{x = -8*FRACUNIT, z = -4*FRACUNIT, angle = ANGLE_90, sprite = SPR_CAMS, frame = C, type = 1},
-
-	-- shine
-	{x = 24*FRACUNIT, y =  8*FRACUNIT, z = -4*FRACUNIT, angle =  ANGLE_45, sprite = SPR_CAMS, frame = D, type = 1},
-	{x = 24*FRACUNIT, y = -8*FRACUNIT, z = -4*FRACUNIT, angle = -ANGLE_45, sprite = SPR_CAMS, frame = D, type = 1},
-
-	-- wire
-	{z = 0,            sprite = SPR_CAMS, frame = E},
-	--{z = 192*FRACUNIT, sprite = SPR_CAMS, frame = E},
-	--{z = 384*FRACUNIT, sprite = SPR_CAMS, frame = E}
 }
 
 --
@@ -69,7 +42,7 @@ addHook("MapThingSpawn", function(mo, thing)
  	--local cam_object = PAPERMODEL.SpawnObject(mo.x, mo.y, mo.z, thing.angle*ANG1, camera_model) --Need to figure out how to make the camera's paper model disappear when player is watching through the camera
 	local cam_object = {x = mo.x, y = mo.y, z = mo.z, a = thing.angle*ANG1}
 	cam_object.status = tonumber(thing.args[0]) or 0
-	cam_object.name = thing.stringargs[0] or "CAM"..#MM.cameras
+	cam_object.name = thing.stringargs[0] or ("CAM"..#MM.cameras)
 	cam_object.tag = thing.tag
 	table.insert(MM.cameras, cam_object)
 	MM.DebugPrint(string.format("Camera spawned at %d %d %d with args %s %s", FixedInt(mo.x), FixedInt(mo.y), FixedInt(mo.z), thing.args[0], thing.args[1]))
@@ -79,7 +52,7 @@ end, MT_MMCAMERA)
 --
 -- Camera Terminal
 --
-addHook("MapThingSpawn", function(mo, thing)
+addHook("MapThingSpawn", function(mo)
 	MM.DebugPrint(string.format("Spawned a Camera Terminal at %d %d %d", FixedInt(mo.x), FixedInt(mo.y), FixedInt(mo.z)))
 end, MT_MMTERMINAL)
 
@@ -177,11 +150,10 @@ local function terminal_renderer(v)
 	local height = v.height()
 
 	local p = consoleplayer
-	local c = camera
 
 	hud.disable("rankings")
 
-	if (CV_FindVar("chasecam").value) then
+	if (cv_chasecam.value) then
 		if (MM.cameras[p.mm.camera.id].status) then v.drawFill()
 		else v.drawFill(0, 0, width, height, 31|V_60TRANS|V_NOSCALESTART) end
 

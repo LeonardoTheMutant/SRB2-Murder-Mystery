@@ -138,8 +138,6 @@ MM.AddLang("DE", {
 		["CANCEL"] = "Abbrechen",
 		["AUTHORS"] = "Autoren"
 	},
-	["HUD_PAST"]="VERGANGEN",
-	["HUD_FUTURE"]="ZUKUNFT",
 	["HUD_MMHELP_UI"]={
 		"Verwenden Sie ^7UP^0/^7DOWN^0 zum Scrollen und ^7LEFT^0/^7RIGHT^0 zum Wechseln der Seiten",
 		"Drücke ^7CUSTOM^0, um die Hilfe zu verlassen"
