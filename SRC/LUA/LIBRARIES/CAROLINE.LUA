@@ -48,8 +48,8 @@ rawset(_G, "enum", function(...)
 	for i = 1, #a do rawset(_G, a[i], i - 1) end
 end)
 
---Binary Enumeration
---Not a part of any C standart
+-- Binary Enumeration
+-- Not a part of any C standart
 rawset(_G, "enumbin", function(...)
 	local a = {...}
 	for i = 1, #a do rawset(_G, a[i], 2^(i - 1)) end
@@ -70,13 +70,14 @@ end)
 -- string.h
 --
 
---Terminate string with the NULL byte at the end (make it C-String)
---This is not a part of string.h
+-- Terminate string with the NULL byte at the end (make it C-String)
+-- This is not a part of string.h
 rawset(_G, "strterm", function(s)
 	assert(type(s) == "string", "strterm() argument #1: String expected")
 	return s..'\0'
 end)
 
+-- String compare
 rawset(_G, "strcmp", function(str1, str2)
 	assert(type(str1) == "string", "strcmp() argument #1: String expected")
 	assert(type(str2) == "string", "strcmp() argument #2: String expected")
@@ -97,9 +98,10 @@ rawset(_G, "strcmp", function(str1, str2)
 	end
 end)
 
+-- String rear-search character
 rawset(_G, "strrchr", function(str, chr)
-	assert(type(str) == "string", "strchr() argument #1: String expected")
-	assert(type(chr) == "string", "strchr() argument #2: Character expected")
+	assert(type(str) == "string", "strrchr() argument #1: String expected")
+	assert(type(chr) == "string", "strrchr() argument #2: Character expected")
 	assert(#chr == 1, "strchr() argument #2: String given but single character expected")
 	for i = #str, 1, -1 do
 		if (string.sub(str, i, i) == chr) then return i end
@@ -114,65 +116,69 @@ end)
 --
 -- WORKS ONLY ON ASCII
 
---Is uppercase character
+-- Is uppercase character
 rawset(_G, "isupper", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return (c >= 65) and (c <= 90)
 end)
 
---Is lowercase character
+-- Is lowercase character
 rawset(_G, "islower", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return (c >= 97) and (c <= 122)
 end)
 
---Is alphabetic character
+-- Is alphabetic character
 rawset(_G, "isaplha", function(c)
+	if (type(c) ~= "number") then c = c:byte() end
 	return isupper(c) or islower(c)
 end)
 
---Is decimal digit
+-- Is decimal digit
 rawset(_G, "isdigit", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return (c >= 48) and (c <= 57)
 end)
 
---Is hexadecimal digit
+-- Is hexadecimal digit
 rawset(_G, "isxdigit", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return ((c >= 48) and (c <= 57)) or ((c >= 65) and (c <= 70)) or (c >= 97) and (c <= 102)
 end)
 
---Is alphanumeric character
+-- Is alphanumeric character
 rawset(_G, "isalnum", function(c)
+	if (type(c) ~= "number") then c = c:byte() end
 	return isaplha(c) or isdigit(c)
 end)
 
---Is blank character (Space or Tab)
+-- Is blank character (Space or Tab)
 rawset(_G, "isspace", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return ((c >= 9) and (c <= 13)) or (c == 32)
 end)
 
---Is control character
+-- Is control character
 rawset(_G, "iscntrl", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return ((c >= 0) and (c < 32)) or (c == 127)
 end)
 
---Is printable character
+-- Is printable character
 rawset(_G, "isprint", function(c)
-	c = c:byte()
+	if (type(c) ~= "number") then c = c:byte() end
 	return (c >= 32) and (c < 127)
 end)
 
---Does character have a graphical representation
+-- Does character have a graphical representation
 rawset(_G, "isgraph", function(c)
+	if (type(c) ~= "number") then c = c:byte() end
 	return isprint(c) and not isspace(c)
 end)
 
---Is punctuation character
+-- Is punctuation character
 rawset(_G, "ispunct", function(c)
+	if (type(c) ~= "number") then c = c:byte() end
 	return isgraph(c) and not isalnum(c)
 end)
 
