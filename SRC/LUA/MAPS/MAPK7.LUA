@@ -1,6 +1,6 @@
---Space Mesa (MAPK7)
---Level script
---Map & code by LeonardoTheMutant
+-- Space Mesa (MAPK7)
+-- Level script
+-- Map & code by LeonardoTheMutant
 
 local doors={
     { --1st door

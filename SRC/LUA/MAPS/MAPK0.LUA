@@ -1,6 +1,6 @@
---Adandoned Shelter (MAPK0)
---Level script
---Map & code by LeonardoTheMutant
+-- Adandoned Shelter (MAPK0)
+-- Level script
+-- Map & code by LeonardoTheMutant
 
 local doorheight
 sfxinfo[sfx_doora1].caption = "Sliding close" --too add more sense

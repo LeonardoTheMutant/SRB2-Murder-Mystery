@@ -1,7 +1,7 @@
---Shadow Moses Island (MAPKE)
---Level script
---Original level design by Konami & Hideo Kojima
---SRB2 map port & code by LeonardoTheMutant
+-- Shadow Moses Island (MAPKE)
+-- Level script
+-- Original level design by Konami & Hideo Kojima
+-- SRB2 map port & code by LeonardoTheMutant
 
 local MAPNUM = 474 --MAPKE
 
@@ -392,19 +392,31 @@ addHook("ThinkFrame", function()
 	--
 
 	if (gametype == GT_LTMMURDERMYSTERY) then
-		if ((prev_mm_shwdwn ~= MM.shwdwn) and (cv_arena.value)) then
+		if (prev_mm_shwdwn ~= MM.shwdwn) and (MM.shwdwn) and (#spawnpoints) and (cv_arena.value) then
+
+			--If there are less spawnpoints than the players who are left for the duel, duplicate the spawnpoints
+			if (#spawnpoints < MM.PlayerCount()) then
+				local og_size = #spawnpoints
+				repeat
+					for i = 1, og_size do
+						table.insert(spawnpoints, spawnpoints[i])
+					end
+				until (#spawnpoints >= MM.PlayerCount())
+			end
+
 			for p in players.iterate do
 			repeat
-				if (not p) then break end --continue
-				if (#spawnpoints) then --if there are spawnpoints available, spawn the player at a random spawn
-					local i = KLASYKA.RandomKey(#spawnpoints) + 1
-					local mo = p.mo or p.realmo
-					P_SetOrigin(mo, (spawnpoints[i].x * FU), (spawnpoints[i].y * FU), (spawnpoints[i].z * FU))
-					mo.angle = spawnpoints[i].angle * ANG1
-					MM.StartFlashFX(p, 16, 0) --start white flash
-					p.mm.weapondelay = 175 --5 second weapon reload
-					if (p.mo) then table.remove(spawnpoints, i) end --remove spawnpoint from the list so other alive players wont spawn at the same place
-				end
+				if (not valid(p)) then break end --continue
+				local mo = p.mo or p.realmo
+				if (not valid(mo)) then break end --continue
+				--spawn the player at a random spawn
+				local i = KLASYKA.RandomKey(#spawnpoints) + 1
+				P_SetOrigin(mo, (spawnpoints[i].x * FU), (spawnpoints[i].y * FU), (spawnpoints[i].z * FU))
+				mo.angle = spawnpoints[i].angle * ANG1
+				S_StartSound(nil, sfx_mixup, p)
+				MM.StartFlashFX(p, 16, 0) --start white flash
+				p.mm.weapondelay = 175 --5 second weapon reload
+				if (valid(p.mo)) then table.remove(spawnpoints, i) end --remove spawnpoint from the list so other alive players wont spawn at the same place
 				break
 			until true
 			end

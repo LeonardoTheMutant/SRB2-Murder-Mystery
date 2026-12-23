@@ -1,6 +1,6 @@
---The Backrooms (MAPK6)
---Level script
---Map & code by LeonardoTheMutant
+-- The Backrooms (MAPK6)
+-- Level script
+-- Map & code by LeonardoTheMutant
 
 addHook("MapLoad", function(map)
     if (gametype ~= GT_LTMMURDERMYSTERY) or (map ~= 466) then return end
