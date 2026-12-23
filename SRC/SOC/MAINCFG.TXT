@@ -190,5 +190,13 @@ LevelName = 0xC0D1F1ED
 SelectHeading = LTM's Murder Mystery
 NoZone = true
 TypeOfLevel = LTM_MM,Match,Tag
+NextLevel = KK
+Lua.Author = LeonardoTheMutant
+
+Level KK
+LevelName = The Company
+SelectHeading = LTM's Murder Mystery
+NoZone = true
+TypeOfLevel = LTM_MM,Match,Tag
 NextLevel = K0
 Lua.Author = LeonardoTheMutant

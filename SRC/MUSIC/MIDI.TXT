@@ -30,6 +30,7 @@ MAPKF - "Theme of Holly" by Kazuki Muraoka & Norihiko Hibino (Metal Gear 2: Soli
 MAPKG - "Concept of Technology" by Korp (Freedoom: Phase 2 (v0.13.0))
 MAPKI - "Slow Moon" by Yuzo Koshiro (Streets of Rage 2) (MIDI by Jared Newman)
 MAPKJ - "Out of this world" by MegaSphere (Not Even Removely Fair (Custom DOOM WAD))
+MAPKK - "Supaplex's Theme" (Supaplex) (MIDI by Pasi)
 
 
 MAPKE: "Shadow Moses Island"
