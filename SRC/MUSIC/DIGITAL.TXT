@@ -32,7 +32,7 @@ O_MAPKKM.VGZ - "Caveman Rock" by Matt Furniss (James Bond 007: The Duel)
 
 MAPKE: "Shadow Moses Island"
 ----------------------------
-O_MAPKEM.SPC (Top floor) - "Jungle Theme" (Metal Gear (NES))
+O_MAPKEM.SPC (Top floor) - "Brinstar" by Kenji Yamamoto and Minako Hamano (Metroid Zero Mission) (SPC by ggamer77)
 O_MAPKE1.SPC (First floor basement) - "Cellar" by Masanori Adachi and Taro Kudou (Super Castlevania IV)
 O_MAPKE2.SPC (Second floor basement) - "The Waterfalls" by Masanori Adachi and Taro Kudou (Super Castlevania IV)
 O_ELEVTR.VGZ (Elevator tune) - "Forked" by Tommy Tallarico (Earthworm Jim 2)
