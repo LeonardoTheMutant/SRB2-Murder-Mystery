@@ -74,7 +74,7 @@
 
 local language_data = { --Language must be a table variable, you can name the variable as you like.
 	["LANGUAGE"] = "English", --Full name of the language
-	["VERSION"] = "1.3", --Language File Version, must be identicall to the base MM add-on version number you are writing for, otherwise the lang will appear as OUTDATED
+	["VERSION"] = "X.X", --Language File Version, must be identicall to the base MM add-on version number you are writing for, otherwise the lang will appear as OUTDATED
 	["AUTHOR"] = "LTM's MM community", --who made this language file
 
 
@@ -449,7 +449,7 @@ MM.AddLang("EN", language_data)
 --If this language is going to be posted on the SRB2 Message Board or any other public media please rename this file to something like:
 -- MM_LANG_[full_lang_name]_[lang_index]_v[MM_version]_r[this_file_revision].lua
 --
---e.g. "MM_LANG_English_EN_v1.3_r0.lua"
+--e.g. "MM_LANG_English_EN_vX.X_r0.lua"
 --You can ommit the revision number if it is the initial upload of the file
 
 --Thank you for your efforts to make the game more accessible!
